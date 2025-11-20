@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: chat-serve
+    ports:
+      - "5557:8000"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: always
+    ipc: host
+    command:
+      [
+        "--model", "cpatonn/Qwen3-4B-Instruct-2507-AWQ-4bit",
+        "--gpu-memory-utilization", "0.8",
+        "--max-num-seqs", "4",
+        "--max-model-len", "100000"
+      ]

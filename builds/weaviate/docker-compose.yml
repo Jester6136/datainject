@@ -1,0 +1,35 @@
+services:
+  weaviate:
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - '8080'
+      - --scheme
+      - http
+    image: cr.weaviate.io/semitechnologies/weaviate:1.34.0
+    ports:
+      - 12345:8080
+      - 50051:50051
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    restart: on-failure:0
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      ENABLE_MODULES: 'text2vec-transformers'
+      TRANSFORMERS_INFERENCE_API: http://text2vec-transformers:8080
+
+  text2vec-transformers:
+    image: cr.weaviate.io/semitechnologies/transformers-inference:google-gemma-3-300m-embedding-1.13.2
+    environment:
+      ENABLE_CUDA: '1'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  weaviate_data:

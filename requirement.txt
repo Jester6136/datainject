@@ -1,0 +1,4 @@
+elysia-ai
+litellm
+json_repair
+weaviate-client
